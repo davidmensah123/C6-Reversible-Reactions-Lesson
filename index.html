@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry: Reversible Reactions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes slide {
+            from { background-position: 0 0; }
+            to { background-position: 60px 0; }
+        }
+        .treadmill-belt {
+            background: repeating-linear-gradient(90deg, #475569, #475569 15px, #1e293b 15px, #1e293b 30px);
+            animation: slide 1.5s linear infinite;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Color transitions for interactive examples */
+        #cuso4-visual { transition: background-color 0.5s ease, border-color 0.5s ease; }
+        
+        /* Pressure Simulation Styles */
+        #pressure-gas { transition: background-color 0.8s ease, height 0.5s ease; }
+        #piston { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .lab-input {
+            border-bottom: 2px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+        .lab-input:focus {
+            border-bottom-color: #6366f1;
+            outline: none;
+        }
+        .feedback-area {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        .feedback-area.visible {
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans">
+
+    <!-- Navigation Header -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2 font-bold text-indigo-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v8"/><path d="M14 2v8"/><path d="M8 8V6a4 4 0 1 1 8 0v2"/><path d="M5 10h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/></svg>
+                <span class="hidden md:inline uppercase tracking-tight">Reversible Reactions</span>
+            </div>
+            <div class="flex gap-1 overflow-x-auto no-scrollbar py-1" id="nav-links">
+                <!-- Links injected by JS -->
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-12 space-y-24">
+        
+        <!-- Intro Section -->
+        <section id="intro" class="scroll-mt-24 fade-in">
+            <div class="bg-indigo-600 text-white p-10 rounded-3xl shadow-xl mb-12 relative overflow-hidden text-center">
+                <div class="absolute top-[-20%] right-[-10%] w-64 h-64 bg-indigo-500 rounded-full opacity-20 blur-3xl"></div>
+                <div class="relative z-10">
+                    <h1 class="text-5xl font-extrabold mb-4 uppercase tracking-tight">Equilibrium Control</h1>
+                    <p class="text-indigo-100 text-lg max-w-2xl mx-auto leading-relaxed italic">
+                        "If the equilibrium of a system is changed by modifying the conditions, the system will shift its position to counteract that change."
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 text-sm">
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
+                    <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-indigo-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-500"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Learning Objectives
+                    </h2>
+                    <ul class="space-y-4">
+                        <li class="flex gap-3"><div class="w-2 h-2 bg-indigo-500 rounded-full mt-2 shrink-0"></div><span>Describe irreversible vs reversible reactions.</span></li>
+                        <li class="flex gap-3"><div class="w-2 h-2 bg-indigo-500 rounded-full mt-2 shrink-0"></div><span>Explain how systems reach dynamic equilibrium.</span></li>
+                        <li class="flex gap-3"><div class="w-2 h-2 bg-indigo-500 rounded-full mt-2 shrink-0"></div><span>Analyze factor shifts (temp, conc, pressure) using Le Chatelier's Principle.</span></li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <h2 class="text-xl font-bold mb-6 text-slate-700 uppercase tracking-widest text-xs">Keywords</h2>
+                    <div class="flex flex-wrap gap-2 mt-auto" id="keyword-container">
+                        <!-- Keywords injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Reversibility Examples -->
+        <section id="reversibility" class="scroll-mt-24 pt-8 border-t border-slate-200">
+            <div class="mb-8 flex items-center gap-4">
+                <div class="h-10 w-1 bg-blue-600 rounded-full"></div>
+                <h2 class="text-3xl font-bold">1. Understanding Reversibility</h2>
+            </div>
+            
+            <div class="space-y-8">
+                <!-- Example 1: Copper Sulphate -->
+                <div class="bg-blue-50/50 p-8 rounded-3xl border border-blue-100 shadow-sm">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="flex-1 space-y-4">
+                            <h4 class="text-xl font-bold text-blue-800 underline decoration-blue-200 underline-offset-4 italic">Copper Sulphate</h4>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                When blue <strong>hydrated copper sulphate</strong> is heated, it produces white <strong>anhydrous copper sulphate</strong> and steam. Adding water reverses the process.
+                            </p>
+                            <div class="bg-white p-4 rounded-xl border border-blue-200 font-mono text-xs text-blue-700 text-center">
+                                CuSO₄·5H₂O ⇌ CuSO₄ + 5H₂O
+                            </div>
+                            <button id="toggle-cuso4" class="w-full py-2 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-sm">Simulate Heating</button>
+                        </div>
+                        <div class="w-full md:w-64 h-64 bg-white rounded-2xl border border-slate-200 flex flex-col items-center justify-center p-6 space-y-4">
+                            <div id="cuso4-visual" class="w-24 h-24 bg-blue-500 rounded-3xl border-4 border-blue-200 shadow-inner"></div>
+                            <p id="cuso4-label" class="text-xs font-black uppercase text-blue-600 tracking-widest">Hydrated (Blue)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Example 2: Ammonium Chloride -->
+                <div class="bg-indigo-50/50 p-8 rounded-3xl border border-indigo-100 shadow-sm">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="flex-1 space-y-4">
+                            <h4 class="text-xl font-bold text-indigo-800 underline decoration-indigo-200 underline-offset-4 italic">Ammonium Chloride</h4>
+                            <p class="text-sm text-slate-700 leading-relaxed">
+                                When solid <strong>Ammonium chloride</strong> is heated, it decomposes to produce <strong>ammonia</strong> and <strong>hydrogen chloride</strong> gas.
+                            </p>
+                            <div class="bg-white p-4 rounded-xl border border-indigo-200 font-mono text-xs text-indigo-700 text-center">
+                                NH₄Cl ⇌ NH₃ + HCl
+                            </div>
+                        </div>
+                        <div class="w-full md:w-64 bg-white rounded-2xl border border-slate-200 flex flex-col items-center p-4">
+                            <div class="w-12 h-40 border-2 border-slate-300 rounded-full relative overflow-hidden bg-slate-50">
+                                <div class="absolute bottom-0 w-full h-1/4 bg-white border-t border-slate-200 shadow-sm"></div>
+                                <div class="absolute top-1/4 w-full h-full bg-slate-100 opacity-20"></div>
+                                <div class="absolute top-4 w-full text-[8px] font-bold text-center text-slate-400 uppercase">Gases</div>
+                            </div>
+                            <p class="mt-4 text-[10px] font-black uppercase text-indigo-400 tracking-tighter">Decomposition Simulation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Dynamic Equilibrium -->
+        <section id="equilibrium" class="scroll-mt-24 pt-8 border-t border-slate-200">
+            <div class="mb-8 flex items-center gap-4">
+                <div class="h-10 w-1 bg-indigo-600 rounded-full"></div>
+                <h2 class="text-3xl font-bold">2. Dynamic Equilibrium</h2>
+            </div>
+            
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 mb-10">
+                <h3 class="text-xl font-bold mb-4 text-indigo-700">The Treadmill Analogy</h3>
+                <p class="text-slate-600 mb-8 italic text-lg leading-relaxed">"To remain stable on a treadmill, the runner must match the speed of the belt exactly."</p>
+                
+                <div class="relative h-56 bg-slate-900 rounded-2xl flex flex-col items-center justify-center overflow-hidden border-4 border-slate-800 shadow-inner">
+                    <div id="treadmill-belt" class="treadmill-belt absolute bottom-12 w-80 h-3 rounded-full"></div>
+                    <div id="runner" class="relative transition-transform duration-300 animate-bounce">
+                        <div class="w-10 h-10 rounded-full bg-white shadow-lg"></div>
+                        <div class="w-1.5 h-14 bg-white mx-auto rounded-full"></div>
+                        <div class="flex gap-6 -mt-2">
+                            <div class="w-1.5 h-10 bg-white origin-top rotate-12 rounded-full"></div>
+                            <div class="w-1.5 h-10 bg-white origin-top -rotate-12 rounded-full"></div>
+                        </div>
+                    </div>
+                    <div id="eq-status" class="absolute bottom-3 px-4 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-green-500 text-white transition-all duration-500">
+                        Equilibrium Reached
+                    </div>
+                </div>
+
+                <div class="mt-10 max-w-md mx-auto space-y-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Backward Rate</span>
+                        <span id="speed-val" class="text-sm font-black text-indigo-600">50%</span>
+                        <span class="text-xs font-bold text-slate-500 uppercase">Forward Rate</span>
+                    </div>
+                    <input type="range" id="treadmill-range" min="0" max="100" value="50" class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Le Chatelier's Simulations -->
+        <section id="lechatelier" class="scroll-mt-24 pt-8 border-t border-slate-200 space-y-16">
+            <div class="mb-8 flex items-center gap-4">
+                <div class="h-10 w-1 bg-amber-500 rounded-full"></div>
+                <h2 class="text-3xl font-bold">3. Le Chatelier's Principle</h2>
+            </div>
+
+            <!-- Concentration Simulation -->
+            <div class="bg-white p-10 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
+                <h3 class="font-bold text-2xl mb-2 text-slate-800">Concentration Rules</h3>
+                <p class="text-sm text-slate-500 mb-8 italic">Cl₂ + ICl (Brown) ⇌ ICl₃ (Yellow)</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-12 mb-12">
+                    <div class="text-center">
+                        <div class="w-20 h-40 border-4 border-slate-100 rounded-b-[4rem] relative overflow-hidden bg-slate-50 shadow-inner">
+                            <div id="conc-flask-left" class="absolute bottom-0 w-full transition-all duration-1000 ease-out bg-amber-900/80" style="height: 50%;"></div>
+                        </div>
+                        <div class="mt-4 font-bold text-amber-900 uppercase text-[10px]">ICl (liq)</div>
+                    </div>
+                    <div class="text-4xl text-slate-200 font-light">&harr;</div>
+                    <div class="text-center">
+                        <div class="w-20 h-40 border-4 border-slate-100 rounded-b-[4rem] relative overflow-hidden bg-slate-50 shadow-inner">
+                            <div id="conc-flask-right" class="absolute bottom-0 w-full transition-all duration-1000 ease-out bg-yellow-400/80" style="height: 50%;"></div>
+                        </div>
+                        <div class="mt-4 font-bold text-yellow-900 uppercase text-[10px]">ICl₃ (sol)</div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-6 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-center text-xs font-black text-slate-700 uppercase">
+                        <label>Adjust Cl₂ Gas Level</label>
+                        <span id="conc-status" class="bg-slate-300 text-slate-600 px-3 py-1 rounded-full">Neutral</span>
+                    </div>
+                    <input type="range" id="conc-range" min="0" max="100" value="50" class="w-full h-4 rounded-full appearance-none cursor-pointer accent-yellow-500 bg-slate-200">
+                </div>
+            </div>
+
+            <!-- Temperature Simulation -->
+            <div class="bg-white p-10 rounded-3xl border border-slate-200 shadow-sm">
+                <h3 class="font-bold text-2xl mb-8 text-slate-800">Temperature Rules</h3>
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div id="temp-box" class="p-6 rounded-2xl border-2 transition-all duration-500 bg-blue-50 border-blue-200">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div id="temp-dot" class="w-3 h-3 rounded-full bg-blue-500 animate-pulse"></div>
+                            <span id="temp-label" class="font-black text-slate-800 uppercase tracking-wider text-xs">Standard Conditions</span>
+                        </div>
+                        <p id="temp-desc" class="text-xs text-slate-600 font-medium">Equilibrium is currently stable.</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-6">
+                        <div class="h-40 w-10 bg-slate-200 rounded-full relative overflow-hidden border-4 border-slate-100 shadow-inner">
+                            <div id="temp-fill" class="absolute bottom-0 w-full bg-blue-400 transition-all duration-500" style="height: 50%;"></div>
+                        </div>
+                        <input type="range" id="temp-range" min="0" max="100" value="50" class="w-full max-w-xs h-3 rounded-full appearance-none cursor-pointer accent-red-500 bg-slate-200">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pressure Simulation -->
+            <div class="bg-white p-10 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
+                <h3 class="font-bold text-2xl mb-2 text-slate-800">Pressure Rules</h3>
+                <p class="text-slate-500 mb-10 italic text-sm">Example: 2NO₂(g) (Brown) ⇌ N₂O₄(g) (Clear)</p>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        <h4 class="font-bold text-indigo-700 text-sm uppercase mb-2 underline">Rule of Pressure</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">Increase pressure to shift to the side with <strong>fewer</strong> gas molecules. Decrease to shift to the side with <strong>more</strong> gas molecules.</p>
+                        <div id="pressure-info" class="mt-4 p-4 rounded-xl text-xs font-bold text-center transition-all bg-slate-100 text-slate-500 uppercase tracking-widest text-xs font-bold">Stable</div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-24 h-56 border-x-4 border-b-4 border-slate-300 rounded-b-3xl bg-slate-100 overflow-hidden shadow-inner">
+                            <div id="pressure-gas" class="absolute bottom-0 w-full bg-amber-800/40" style="height: 140px;"></div>
+                            <div id="piston" class="absolute top-0 w-full h-4 bg-slate-800 z-10" style="transform: translateY(40px);"></div>
+                        </div>
+                        <input type="range" id="pressure-range" min="0" max="100" value="30" class="w-full mt-10 h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Haber Process -->
+        <section id="haber" class="scroll-mt-24 pt-8 border-t border-slate-200">
+            <div class="mb-8 flex items-center gap-4">
+                <div class="h-10 w-1 bg-slate-900 rounded-full"></div>
+                <h2 class="text-3xl font-bold">4. The Haber Process</h2>
+            </div>
+            
+            <div class="bg-slate-900 text-white p-12 rounded-[2.5rem] shadow-2xl relative overflow-hidden mb-12">
+                <h3 class="text-3xl font-black mb-4">Industrial Conditions</h3>
+                <p class="text-slate-400 text-lg mb-10 max-w-xl">Making Ammonia (NH₃) from atmospheric Nitrogen and Hydrogen. Compromise is key!</p>
+                <div class="flex flex-col lg:flex-row items-center gap-8 bg-black/30 p-8 rounded-3xl border border-white/10">
+                    <div class="flex-1 text-center text-xl font-mono text-indigo-400 underline underline-offset-8">N₂(g) + 3H₂(g) ⇌ 2NH₃(g)</div>
+                    <div class="flex-1 text-center text-2xl font-black text-red-400 tracking-tight">&Delta;H = -92kJ (Exothermic)</div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-orange-600 mb-4 tracking-tight uppercase text-xs">Compromise Temperature: 400°C</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Lower temps favor ammonia yield (shifts right) but make the reaction <strong>too slow</strong>. 400°C is the commercial balance point.</p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-blue-600 mb-4 tracking-tight uppercase text-xs">Compromise Pressure: 200atm</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">High pressure shifts the reaction to the right (4 molecules vs 2). 200atm balances high yield against <strong>safety and cost</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Practical Lab Tasks -->
+        <section id="tasks" class="scroll-mt-24 pt-8 border-t border-slate-200 space-y-12 pb-32">
+            <div class="mb-8 flex items-center gap-4">
+                <div class="h-10 w-1 bg-green-500 rounded-full"></div>
+                <h2 class="text-3xl font-bold uppercase tracking-tight">5. Practical Lab Tasks</h2>
+            </div>
+            
+            <p class="text-slate-500 text-sm">Enter your predictions below. Use keywords like <span class="font-bold">left</span>, <span class="font-bold">right</span>, <span class="font-bold">blue</span>, <span class="font-bold">pink</span>, <span class="font-bold">brown</span>, or <span class="font-bold">clear</span>.</p>
+
+            <div class="space-y-8">
+                <!-- Task 1: Cobalt Chloride -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">Task 1</span>
+                        <h3 class="font-black text-slate-800 text-xl">Cobalt Chloride Test</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 italic">Reaction: Cobalt chloride (Blue) + Water ⇌ Hydrated cobalt chloride (Pink)</p>
+                    
+                    <div class="space-y-6">
+                        <div class="p-4 bg-slate-50 rounded-2xl">
+                            <p class="text-sm font-bold text-slate-700 mb-3">Q1. In which direction does it shift if heated, and what color change is seen?</p>
+                            <input type="text" id="task1a-input" class="w-full lab-input bg-transparent py-2 text-sm text-indigo-700" placeholder="Type your answer here...">
+                            <button onclick="checkLabAnswer('task1a')" class="mt-3 text-[10px] font-black uppercase text-indigo-600 hover:text-indigo-800 tracking-widest">Check Marking</button>
+                            <div id="task1a-feedback" class="feedback-area mt-3 text-xs"></div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-2xl">
+                            <p class="text-sm font-bold text-slate-700 mb-3">Q2. What is the effect of adding more water?</p>
+                            <input type="text" id="task1b-input" class="w-full lab-input bg-transparent py-2 text-sm text-indigo-700" placeholder="Type your answer here...">
+                            <button onclick="checkLabAnswer('task1b')" class="mt-3 text-[10px] font-black uppercase text-indigo-600 hover:text-indigo-800 tracking-widest">Check Marking</button>
+                            <div id="task1b-feedback" class="feedback-area mt-3 text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task 2: Bismuth Chloride -->
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">Task 2</span>
+                        <h3 class="font-black text-slate-800 text-xl">Bismuth Chloride Precipitation</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 italic">BiCl₃(aq) + H₂O(l) ⇌ BiOCl(s) (White Precipitate) + 2HCl(aq)</p>
+                    
+                    <div class="space-y-6">
+                        <div class="p-4 bg-slate-50 rounded-2xl">
+                            <p class="text-sm font-bold text-slate-700 mb-3">Q1. What is the effect of adding more water?</p>
+                            <input type="text" id="task2a-input" class="w-full lab-input bg-transparent py-2 text-sm text-indigo-700" placeholder="Type your answer here...">
+                            <button onclick="checkLabAnswer('task2a')" class="mt-3 text-[10px] font-black uppercase text-indigo-600 hover:text-indigo-800 tracking-widest">Check Marking</button>
+                            <div id="task2a-feedback" class="feedback-area mt-3 text-xs"></div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-2xl">
+                            <p class="text-sm font-bold text-slate-700 mb-3">Q2. What happens if you add more HCl?</p>
+                            <input type="text" id="task2b-input" class="w-full lab-input bg-transparent py-2 text-sm text-indigo-700" placeholder="Type your answer here...">
+                            <button onclick="checkLabAnswer('task2b')" class="mt-3 text-[10px] font-black uppercase text-indigo-600 hover:text-indigo-800 tracking-widest">Check Marking</button>
+                            <div id="task2b-feedback" class="feedback-area mt-3 text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task 3: Nitrogen Dioxide -->
+                <div class="bg-slate-900 p-8 rounded-3xl shadow-xl space-y-6">
+                    <div class="flex items-center gap-3 text-white">
+                        <span class="bg-orange-500 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">Task 3 (HT)</span>
+                        <h3 class="font-black text-xl">Nitrogen Dioxide Thermal Shift</h3>
+                    </div>
+                    <p class="text-sm text-slate-400 italic">2NO₂(g) (Brown) ⇌ N₂O₄(g) (Clear) [Forward = Exothermic]</p>
+                    
+                    <div class="space-y-6">
+                        <div class="p-4 bg-white/5 rounded-2xl border border-white/10">
+                            <p class="text-sm font-bold text-orange-200 mb-3">Q1. Describe effect if Temperature is INCREASED:</p>
+                            <input type="text" id="task3a-input" class="w-full lab-input bg-transparent py-2 text-sm text-orange-400" placeholder="Type your answer here...">
+                            <button onclick="checkLabAnswer('task3a')" class="mt-3 text-[10px] font-black uppercase text-orange-400 hover:text-orange-300 tracking-widest">Check Marking</button>
+                            <div id="task3a-feedback" class="feedback-area mt-3 text-xs"></div>
+                        </div>
+                        <div class="p-4 bg-white/5 rounded-2xl border border-white/10">
+                            <p class="text-sm font-bold text-orange-200 mb-3">Q2. Describe effect if Temperature is DECREASED:</p>
+                            <input type="text" id="task3b-input" class="w-full lab-input bg-transparent py-2 text-sm text-orange-400" placeholder="Type your answer here...">
+                            <button onclick="checkLabAnswer('task3b')" class="mt-3 text-[10px] font-black uppercase text-orange-400 hover:text-orange-300 tracking-widest">Check Marking</button>
+                            <div id="task3b-feedback" class="feedback-area mt-3 text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Back to Top -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 p-3 bg-white border border-slate-200 rounded-full shadow-lg hidden hover:scale-110 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rotate-180 text-indigo-600"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+
+    <script>
+        // --- Lab marking logic ---
+        const labKeys = {
+            'task1a': { keys: ['left', 'backward', 'blue'], model: "Shifts LEFT (backward). The water is driven off, turning it BLUE." },
+            'task1b': { keys: ['right', 'forward', 'pink'], model: "Shifts RIGHT (forward). More hydrated crystals form, turning it PINK." },
+            'task2a': { keys: ['right', 'forward', 'precipitate', 'white'], model: "Shifts RIGHT. More white precipitate forms." },
+            'task2b': { keys: ['left', 'backward', 'dissolve', 'clear'], model: "Shifts LEFT. The white precipitate dissolves and the solution clears." },
+            'task3a': { keys: ['left', 'backward', 'brown', 'endothermic'], model: "Shifts in Endothermic direction (LEFT). Turns DARK BROWN." },
+            'task3b': { keys: ['right', 'forward', 'clear', 'colourless', 'exothermic'], model: "Shifts in Exothermic direction (RIGHT). Turns CLEAR/COLOURLESS." }
+        };
+
+        window.checkLabAnswer = (id) => {
+            const input = document.getElementById(id + '-input');
+            const feedback = document.getElementById(id + '-feedback');
+            const val = input.value.toLowerCase();
+            const data = labKeys[id];
+
+            let matches = data.keys.filter(k => val.includes(k));
+            let isCorrect = matches.length >= 1;
+
+            feedback.innerHTML = `
+                <div class="p-3 rounded-xl ${isCorrect ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200'}">
+                    <p class="font-bold mb-1">${isCorrect ? '✓ Correct' : '✗ Needs improvement'}</p>
+                    <p class="italic">Model Answer: ${data.model}</p>
+                </div>
+            `;
+            feedback.classList.add('visible');
+        };
+
+        // --- Navigation Logic ---
+        const sections = [
+            { id: 'intro', title: 'Start' },
+            { id: 'reversibility', title: 'Reversibility' },
+            { id: 'equilibrium', title: 'Equilibrium' },
+            { id: 'lechatelier', title: "Factors" },
+            { id: 'haber', title: 'Haber' },
+            { id: 'tasks', title: 'Lab Tasks' }
+        ];
+
+        const navLinks = document.getElementById('nav-links');
+        sections.forEach(s => {
+            const btn = document.createElement('button');
+            btn.className = 'px-3 py-1 text-[10px] md:text-xs font-bold rounded-full bg-slate-100 text-slate-600 hover:bg-indigo-600 hover:text-white transition-all whitespace-nowrap border border-slate-200 shadow-sm uppercase tracking-tighter';
+            btn.innerText = s.title;
+            btn.onclick = () => {
+                const el = document.getElementById(s.id);
+                window.scrollTo({ top: el.offsetTop - 80, behavior: 'smooth' });
+            };
+            navLinks.appendChild(btn);
+        });
+
+        const keywords = ['Reversible', 'Dynamic Equilibrium', 'Le Chatelier', 'Exothermic', 'Compromise'];
+        const keywordContainer = document.getElementById('keyword-container');
+        keywords.forEach(k => {
+            const span = document.createElement('span');
+            span.className = 'px-3 py-1 bg-white text-slate-700 rounded-lg text-[10px] font-bold border border-slate-200 shadow-sm';
+            span.innerText = k;
+            keywordContainer.appendChild(span);
+        });
+
+        // --- Interaction Logic: Copper Sulphate Toggle ---
+        let cuso4Heated = false;
+        document.getElementById('toggle-cuso4').onclick = () => {
+            cuso4Heated = !cuso4Heated;
+            const visual = document.getElementById('cuso4-visual');
+            const label = document.getElementById('cuso4-label');
+            const btn = document.getElementById('toggle-cuso4');
+            if (cuso4Heated) {
+                visual.className = 'w-24 h-24 bg-slate-100 rounded-3xl border-4 border-slate-300 shadow-inner';
+                label.innerText = 'Anhydrous (White)';
+                label.className = 'text-xs font-black uppercase text-slate-400 tracking-widest';
+                btn.innerText = 'Simulate Adding Water';
+            } else {
+                visual.className = 'w-24 h-24 bg-blue-500 rounded-3xl border-4 border-blue-200 shadow-inner';
+                label.innerText = 'Hydrated (Blue)';
+                label.className = 'text-xs font-black uppercase text-blue-600 tracking-widest';
+                btn.innerText = 'Simulate Heating';
+            }
+        };
+
+        // --- Treadmill Logic ---
+        document.getElementById('treadmill-range').oninput = (e) => {
+            const val = e.target.value;
+            document.getElementById('runner').style.transform = `translateX(${(val - 50) * 2}px)`;
+            document.getElementById('treadmill-belt').style.animationDuration = `${2.5 - (val/100)*2}s`;
+            const eqStatus = document.getElementById('eq-status');
+            if(val == 50) {
+                eqStatus.innerText = "Equilibrium Reached";
+                eqStatus.className = "absolute bottom-3 px-4 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-green-500 text-white transition-all duration-500";
+            } else {
+                eqStatus.innerText = "System Unbalanced";
+                eqStatus.className = "absolute bottom-3 px-4 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase bg-red-500 text-white animate-pulse transition-all duration-500";
+            }
+        };
+
+        // --- Concentration Logic ---
+        document.getElementById('conc-range').oninput = (e) => {
+            const val = parseInt(e.target.value);
+            document.getElementById('conc-flask-left').style.height = `${100 - val}%`;
+            document.getElementById('conc-flask-right').style.height = `${val}%`;
+            const status = document.getElementById('conc-status');
+            if(val > 60) { status.innerText = "Shift Right →"; status.className = "bg-yellow-500 text-white px-3 py-1 rounded-full"; }
+            else if (val < 40) { status.innerText = "← Shift Left"; status.className = "bg-amber-700 text-white px-3 py-1 rounded-full"; }
+            else { status.innerText = "Neutral"; status.className = "bg-slate-300 text-slate-600 px-3 py-1 rounded-full"; }
+        };
+
+        // --- Temperature Logic ---
+        document.getElementById('temp-range').oninput = (e) => {
+            const val = parseInt(e.target.value);
+            document.getElementById('temp-fill').style.height = `${val}%`;
+            const box = document.getElementById('temp-box'), dot = document.getElementById('temp-dot'), label = document.getElementById('temp-label'), desc = document.getElementById('temp-desc');
+            if(val > 65) {
+                box.className = "p-6 rounded-2xl border-2 transition-all duration-500 bg-red-50 border-red-200 scale-105 shadow-md";
+                dot.className = "w-3 h-3 rounded-full bg-red-500 animate-pulse";
+                label.innerText = "Heat Increased"; desc.innerText = "The system shifts ENDOTHERMIC to absorb energy.";
+            } else if (val < 35) {
+                box.className = "p-6 rounded-2xl border-2 transition-all duration-500 bg-blue-100 border-blue-300";
+                dot.className = "w-3 h-3 rounded-full bg-blue-700";
+                label.innerText = "Heat Decreased"; desc.innerText = "The system shifts EXOTHERMIC to release energy.";
+            } else {
+                box.className = "p-6 rounded-2xl border-2 transition-all duration-500 bg-blue-50 border-blue-200";
+                dot.className = "w-3 h-3 rounded-full bg-blue-500";
+                label.innerText = "Standard Conditions"; desc.innerText = "Equilibrium is currently stable.";
+            }
+        };
+
+        // --- Pressure Logic ---
+        document.getElementById('pressure-range').oninput = (e) => {
+            const val = parseInt(e.target.value), pos = 40 + val, op = 0.8 - (val / 125);
+            document.getElementById('piston').style.transform = `translateY(${pos}px)`;
+            const gas = document.getElementById('pressure-gas');
+            gas.style.height = `${184 - pos}px`;
+            gas.style.backgroundColor = `rgba(146, 64, 14, ${op})`;
+        };
+
+        const btt = document.getElementById('back-to-top');
+        window.onscroll = () => { btt.style.display = window.scrollY > 500 ? 'block' : 'none'; };
+        btt.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    </script>
+</body>
+</html>
